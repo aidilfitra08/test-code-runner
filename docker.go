@@ -34,10 +34,19 @@ func ExecuteInDocker(req *ExecutionRequest, resp *ExecutionResponse, imageID str
 	}
 
 	// Build docker run command with resource limits from config
+	// Go and Java need more memory for compilation
+	memLimit := appConfig.MemoryLimit
+	memSwap := appConfig.MemorySwap
+	if req.Language == "go" || req.Language == "java" || req.Language == "cpp" {
+		memLimit = "512m"
+		memSwap = "512m"
+	}
+
 	dockerCmd := exec.CommandContext(ctx, "docker", "run",
 		"--rm",
-		fmt.Sprintf("--memory=%s", appConfig.MemoryLimit),
-		fmt.Sprintf("--memory-swap=%s", appConfig.MemorySwap),
+		"--network", "none", // Disable network access for security
+		fmt.Sprintf("--memory=%s", memLimit),
+		fmt.Sprintf("--memory-swap=%s", memSwap),
 		fmt.Sprintf("--cpus=%s", appConfig.CPULimit),
 		fmt.Sprintf("--pids-limit=%d", appConfig.PidsLimit),
 		imageID,
