@@ -1,0 +1,22 @@
+version: "3.8"
+
+services:
+  code-runner:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - GIN_MODE=debug
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      # Resource limits (optimized for HackerRank-like problems)
+      - MEMORY_LIMIT=128m
+      - MEMORY_SWAP=128m
+      - CPU_LIMIT=0.25
+      - PIDS_LIMIT=10
+      # Queue and execution settings
+      - WORKER_COUNT=5
+      - QUEUE_SIZE=100
+      - DEFAULT_TIMEOUT=5
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./temp:/app/temp
